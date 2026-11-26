@@ -52,7 +52,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
   onApplyMatchedListToLedger,
   embedded = false,
 }) => {
-  const [matchMode, setMatchMode] = useState<'all' | 'strict'>('all');
+  const [matchMode, setMatchMode] = useState<'all' | 'strict'>('strict');
   const [selectedCertId, setSelectedCertId] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [previewCertificate, setPreviewCertificate] = useState<WarishCertificate | null>(null);
@@ -60,7 +60,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
   const [appliedBanner, setAppliedBanner] = useState<string | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
 
-  // Generate the matched list from the current land records + 8 uploaded certificates
+  // Generate the matched list strictly from the current land records + single attached certificate
   const allMatchedList = useMemo(() => {
     return matchLandRecordsWithInheritance(
       records,
@@ -125,7 +125,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
     onApplyMatchedListToLedger(enriched, openPrintAfter);
     if (!openPrintAfter) {
       setAppliedBanner(
-        `আপলোডকৃত ৮টি সনদের সাথে ম্যাচকৃত ${toBengaliNumber(enriched.length)} টি ওয়ারিশ-খতিয়ান রেকর্ড মাস্টার লেজারে সফলভাবে যুক্ত করা হয়েছে!`
+        `সংযুক্ত সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩ — সফর আলী)-এর সাথে ম্যাচকৃত ${toBengaliNumber(enriched.length)} টি ওয়ারিশ-খতিয়ান রেকর্ড মাস্টার লেজারে সফলভাবে যুক্ত করা হয়েছে!`
       );
       setTimeout(() => setAppliedBanner(null), 6000);
     }
@@ -219,7 +219,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
       await downloadForensicReportTablePdf({
         reportTitle: singleCert
           ? `${singleCert.certificateType} নং ${singleCert.certificateNo} — মৃত: ${singleCert.deceasedName}`
-          : `আপলোডকৃত ৮টি সনদ ও ${toBengaliNumber(totalHeirsCount)} জন সনদভুক্ত ওয়ারিশের মাস্টার ডিরেক্টরি`,
+          : `সংযুক্ত ওয়ারিশান সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩) ও ${toBengaliNumber(totalHeirsCount)} জন ওয়ারিশের ডিরেক্টরি`,
         reportSubtitle:
           'গ্রাম/মৌজা: গোয়ালী, ওয়ার্ড ০৮, ডাকঘর: কাইতলা - ৩৪১৭, ইউনিয়ন: কাইতলা (দক্ষিণ), উপজেলা: নবীনগর, জেলা: ব্রাহ্মণবাড়িয়া',
         headers: [
@@ -235,8 +235,8 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
         ],
         rows,
         fileNamePrefix: singleCert
-          ? `Uploaded_Certificate_${singleCert.slNo}_${singleCert.certificateNo}`
-          : 'LR_All_8_Uploaded_Certificates_Directory',
+          ? `Attached_Certificate_${singleCert.certificateNo}`
+          : 'LR_Attached_Warish_Certificate_Directory',
       });
     } finally {
       setIsDownloadingPdf(false);
@@ -244,11 +244,11 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
   };
 
   const handleDownloadDirectPdf = async () => {
-    if (filteredMatchedList.length === 0 || isDownloadingPdf) return;
+    if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
     try {
       const certSuffix =
-        selectedCertId !== 'all' ? `_Cert_${selectedCertId}` : '_All_8_Certs';
+        selectedCertId !== 'all' ? `_Cert_${selectedCertId}` : '_Safar_Ali_20261218540000003';
       await downloadMatchedInheritancePdf(
         filteredMatchedList,
         `LR_Warish_Matched_New_List${certSuffix}`
@@ -289,10 +289,10 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
             <div>
               <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-amber-400" />
-                <span>আপলোডকৃত ৮টি উত্তরাধিকার/ওয়ারিশ সনদ ও খতিয়ান-দাগ ম্যাচকৃত তালিকা</span>
+                <span>সংযুক্ত ওয়ারিশান সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩) ও খতিয়ান-দাগ ম্যাচকৃত তালিকা</span>
               </h2>
               <p className="text-[11px] text-slate-400">
-                সংযুক্ত উৎস: গ্রাম/মৌজা গোয়ালী, ওয়ার্ড ০৮, কাইতলা (দক্ষিণ), নবীনগর, ব্রাহ্মণবাড়িয়া — ৮টি সনদ ({toBengaliNumber(totalHeirsCount)} জন সনদভুক্ত ব্যক্তি, বহিরাগত সকল তথ্য বাতিলকৃত)
+                সংযুক্ত উৎস: গ্রাম/মৌজা গোয়ালী, ওয়ার্ড ০৮, কাইতলা (দক্ষিণ), নবীনগর, ব্রাহ্মণবাড়িয়া — শুধুমাত্র সংযুক্ত ১টি সনদ ({toBengaliNumber(totalHeirsCount)} জন ওয়ারিশ; অন্য সকল সনদ উপেক্ষিত)
               </p>
             </div>
           </div>
@@ -300,7 +300,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleDownloadDirectPdf}
-              disabled={isDownloadingPdf || filteredMatchedList.length === 0}
+              disabled={isDownloadingPdf}
               className="px-4 py-2 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 disabled:opacity-50 rounded-lg shadow-lg shadow-amber-950/50 flex items-center gap-1.5 transition-all"
             >
               {isDownloadingPdf ? (
@@ -371,7 +371,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
               className="px-3 py-2 text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition-colors"
             >
               <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
-              <span>আপলোডকৃত ৮টি মূল সনদ ছবি ({toBengaliNumber(8)})</span>
+              <span>সংযুক্ত মূল সনদ ছবি ({toBengaliNumber(PROVIDED_WARISH_CERTIFICATES.length)})</span>
             </button>
           </div>
         </div>
@@ -419,33 +419,33 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
             <div className="bg-[#0b101d] p-2.5 rounded-lg border border-slate-800">
               <div className="text-[10px] text-amber-400 font-bold">৩য় প্রজন্ম (তাহার পুত্র)</div>
               <div className="text-sm font-bold text-emerald-300 mt-0.5">• সফর আলী</div>
-              <div className="text-[10px] text-slate-400">মৃত্যু: ১৮-১১-১৯০৫ | স্ত্রী: ফুলবানু</div>
+              <div className="text-[10px] text-slate-400">মৃত্যু: ১৮-১১-১৯০৫ | স্ত্রী: আলবরের মা</div>
             </div>
             <div className="bg-[#0b101d] p-2.5 rounded-lg border border-emerald-500/30">
               <div className="text-[10px] text-emerald-400 font-bold">৪র্থ প্রজন্ম ও তৎপরবর্তী</div>
               <div className="text-sm font-bold text-white mt-0.5">• দুই পুত্র: কামদার আলী ও সিরাজ আলী</div>
-              <div className="text-[10px] text-emerald-300">এবং তদীয় বংশধরগণ (সকল ৮টি সনদভুক্ত)</div>
+              <div className="text-[10px] text-emerald-300">এবং তদীয় বংশধরগণ (সংযুক্ত সনদ নং ২০২৬১২১৮৫৪০০০০০০৩)</div>
             </div>
           </div>
 
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 text-xs text-amber-200 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <strong>বিশেষ দ্রষ্টব্য (বানান সংশোধনী):</strong> উল্লিখিত সনদে (বিশেষত আব্দুল কাদিরের সনদ নং ২০২৬১২১৮৫৪০০০০০২১ এবং আঃ আলীমের সনদ নং কাই(দঃ)/ইউপি/২০২৩(৫৩)) পিতার নাম <strong>“কানদার আলী / কান্দর আলী / মৃত কাম্দার আলী”</strong> হিসেবে <strong>স্পেলিং মিসটেক (করণিক বানান ভুল)</strong> হয়েছে; মূলত সেটি হবে সফর আলীর পুত্র <strong>“কামদার আলী”</strong>।
+              <strong>বিশেষ দ্রষ্টব্য (বানান সংশোধনী ও ম্যাচিং নীতি):</strong> সংযুক্ত ওয়ারিশান সনদ (নং <strong>২০২৬১২১৮৫৪০০০০০০৩</strong>, মৃত: <strong>সফর আলী</strong>, ওয়ারিশ: স্ত্রী <strong>আলবরের মা</strong>, পুত্র <strong>কামদার আলী</strong> ও <strong>সিরাজ আলী</strong>) অনুসারেই সকল আপলোডকৃত ভূমি রেকর্ড ম্যাচ করা হচ্ছে; পূর্বের অন্যান্য সনদ উপেক্ষিত। এছাড়া কোনো রেকর্ডে পিতার নাম <strong>“কানদার আলী / কান্দর আলী / কাম্দার আলী”</strong> থাকলে সেটি <strong>“কামদার আলী”</strong> হিসেবে শনাক্ত হয়।
             </div>
           </div>
         </section>
 
-        {/* 8 Uploaded Certificates Reference Cards (Interactive Filter + Scan Preview & Download) */}
+        {/* Attached Single Certificate Reference Card (Interactive Filter + Scan Preview & Download) */}
         <section className="no-print bg-[#121827] border border-amber-500/30 rounded-xl p-4 space-y-3 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-amber-400" />
-                <span>আপনার আপলোডকৃত ৮টি সনদের এক্সট্রাক্টকৃত তালিকা (ক্লিক করে ফিল্টার বা মূল স্ক্যান দেখুন)</span>
+                <span>সংযুক্ত একমাত্র সক্রিয় সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩)</span>
               </h3>
               <p className="text-xs text-slate-400">
-                ৭টি ওয়ারিশান/উত্তরাধিকারী সনদ + ১টি নাগরিকত্ব সনদ (মোট {toBengaliNumber(totalHeirsCount)} জন সনদভুক্ত ব্যক্তি) — আপলোডকৃত সনদের বাইরের সকল তথ্য বাতিল করা হয়েছে
+                মৃত: সফর আলী — মোট {toBengaliNumber(totalHeirsCount)} জন ওয়ারিশ (আলবরের মা, কামদার আলী, সিরাজ আলী) · অন্য সকল সনদ উপেক্ষিত
               </p>
             </div>
 
@@ -454,32 +454,32 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
                 onClick={() => handleDownloadWarishDirectoryPdf()}
                 disabled={isDownloadingPdf}
                 className="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] flex items-center gap-1 shadow transition-colors"
-                title="৮টি সনদ ও ৬৭ জন সনদভুক্ত ওয়ারিশের তালিকা PDF হিসেবে লোকাল ডিস্কে সেভ করুন"
+                title="সংযুক্ত সনদের ওয়ারিশ ডিরেক্টরি PDF হিসেবে সেভ করুন"
               >
                 <Download className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>৮টি সনদ ডিরেক্টরি PDF (.pdf)</span>
+                <span>সংযুক্ত সনদ ডিরেক্টরি PDF (.pdf)</span>
               </button>
 
               <button
                 onClick={() =>
                   exportWarishCertificatesToExcel(
                     PROVIDED_WARISH_CERTIFICATES,
-                    'LR_All_8_Uploaded_Warish_Certificates'
+                    'LR_Attached_Warish_Certificate'
                   )
                 }
                 className="px-2.5 py-1.5 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold flex items-center gap-1 transition-colors"
-                title="৮টি সনদ Excel হিসেবে লোকাল ডিস্কে সেভ করুন"
+                title="সংযুক্ত সনদ Excel হিসেবে সেভ করুন"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-                <span>৮টি সনদ Excel (.xlsx)</span>
+                <span>সনদ Excel (.xlsx)</span>
               </button>
 
               <button
                 onClick={() =>
-                  exportToJSON(PROVIDED_WARISH_CERTIFICATES, 'LR_All_8_Uploaded_Warish_Certificates')
+                  exportToJSON(PROVIDED_WARISH_CERTIFICATES, 'LR_Attached_Warish_Certificate')
                 }
                 className="px-2.5 py-1.5 rounded-lg bg-purple-950/50 hover:bg-purple-900/60 border border-purple-500/40 text-purple-300 text-[11px] font-semibold flex items-center gap-1 transition-colors"
-                title="৮টি সনদ JSON হিসেবে লোকাল ডিস্কে সেভ করুন"
+                title="সংযুক্ত সনদ JSON হিসেবে সেভ করুন"
               >
                 <FileJson className="w-3.5 h-3.5 text-purple-400" />
                 <span>JSON</span>
@@ -490,13 +490,13 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
                   onClick={() => setSelectedCertId('all')}
                   className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-semibold"
                 >
-                  সকল ৮টি সনদ দেখুন
+                  ফিল্টার রিসেট করুন
                 </button>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {PROVIDED_WARISH_CERTIFICATES.map((cert) => {
               const isSelected = selectedCertId === cert.id;
               const matchCountForCert = allMatchedList.filter(
@@ -594,7 +594,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
                 <ImageIcon className="w-4 h-4" />
-                <span>আপনার আপলোডকৃত ৮টি সনদের মূল স্ক্যান কপি (ক্লিক করে বড় করে দেখুন বা ডাউনলোড করুন)</span>
+                <span>সংযুক্ত মূল সনদের স্ক্যান কপি (ক্লিক করে বড় করে দেখুন বা ডাউনলোড করুন)</span>
               </div>
               <button
                 onClick={() => setShowAllScansGallery(false)}
@@ -603,7 +603,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
                 বন্ধ করুন ✕
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {PROVIDED_WARISH_CERTIFICATES.map((cert) => (
                 <div
                   key={`scan-${cert.id}`}
@@ -821,7 +821,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
                 গণপ্রজাতন্ত্রী বাংলাদেশ সরকার · আপলোডকৃত উত্তরাধিকার/ওয়ারিশ সনদ ও ভূমি রেকর্ড সমন্বয় প্রতিবেদন
               </div>
               <h1 className="text-base sm:text-xl font-bold text-white print:text-black mt-0.5">
-                আপলোডকৃত ৮টি সনদের সাথে ম্যাচকৃত ভূমি রেকর্ডের মাস্টার তালিকা (Matched Inheritance & Land Ledger)
+                সংযুক্ত সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩)-এর সাথে ম্যাচকৃত ভূমি রেকর্ডের মাস্টার তালিকা
               </h1>
               <p className="text-xs text-slate-300 print:text-black mt-0.5">
                 রেফারেন্স ঠিকানা: গ্রাম/মৌজা: গোয়ালী, ওয়ার্ড নং: ০৮, ডাকঘর: কাইতলা - ৩৪১৭, ইউনিয়ন: কাইতলা (দক্ষিণ), উপজেলা: নবীনগর, জেলা: ব্রাহ্মণবাড়িয়া
@@ -831,7 +831,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <div className="text-right text-xs text-slate-300 print:text-black space-y-0.5">
                 <div className="font-semibold text-amber-300 print:text-black">
-                  মোট আপলোডকৃত সনদ: {toBengaliNumber(PROVIDED_WARISH_CERTIFICATES.length)} টি | সনদভুক্ত ব্যক্তি: {toBengaliNumber(totalHeirsCount)} জন
+                  সক্রিয় সনদ: {toBengaliNumber(PROVIDED_WARISH_CERTIFICATES.length)} টি | সনদভুক্ত ব্যক্তি: {toBengaliNumber(totalHeirsCount)} জন
                 </div>
                 <div>
                   তালিকাভুক্ত ম্যাচকৃত রেকর্ড: {toBengaliNumber(filteredMatchedList.length)} টি
@@ -843,7 +843,7 @@ export const InheritanceMatcherView: React.FC<InheritanceMatcherViewProps> = ({
 
               <button
                 onClick={handleDownloadDirectPdf}
-                disabled={isDownloadingPdf || filteredMatchedList.length === 0}
+                disabled={isDownloadingPdf}
                 className="no-print px-4 py-2.5 text-xs font-bold text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 hover:from-emerald-300 hover:to-teal-200 rounded-xl shadow-lg flex items-center gap-2 transition-all"
               >
                 {isDownloadingPdf ? (

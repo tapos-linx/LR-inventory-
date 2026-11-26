@@ -62,7 +62,7 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
   initialMouza = '',
   onOpenPrintStudio,
 }) => {
-  const [warishScope, setWarishScope] = useState<'all' | 'goali'>('all');
+  const [warishScope, setWarishScope] = useState<'all' | 'goali'>('goali');
   const [warishFormat, setWarishFormat] = useState<ExportFormat>('pdf');
 
   const [mouzaUpazila, setMouzaUpazila] = useState<string>(initialUpazila);
@@ -126,6 +126,8 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
       notifyDone(
         `সফলভাবে ${toBengaliNumber(matched.length)} টি ওয়ারিশ-ম্যাচকৃত রেকর্ড (${warishFormat.toUpperCase()}) ডাউনলোড সম্পন্ন হয়েছে!`
       );
+    } catch (err: any) {
+      notifyDone(`রিপোর্ট তৈরিতে ত্রুটি: ${err?.message || 'অজ্ঞাত ত্রুটি'}`);
     } finally {
       setBusyCard(null);
     }
@@ -166,6 +168,8 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
           target.length
         )} টি রেকর্ড, ${mouzaFormat.toUpperCase()}) ডাউনলোড হয়েছে!`
       );
+    } catch (err: any) {
+      notifyDone(`মৌজা রিপোর্ট তৈরিতে ত্রুটি: ${err?.message || 'অজ্ঞাত ত্রুটি'}`);
     } finally {
       setBusyCard(null);
     }
@@ -233,6 +237,8 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
       notifyDone(
         `ফরেনসিক প্রতিবেদন "${data.title.slice(0, 42)}..." (${forensicFormat.toUpperCase()}) ডাউনলোড হয়েছে!`
       );
+    } catch (err: any) {
+      notifyDone(`ফরেনসিক রিপোর্ট তৈরিতে ত্রুটি: ${err?.message || 'অজ্ঞাত ত্রুটি'}`);
     } finally {
       setBusyCard(null);
     }
@@ -269,6 +275,8 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
       notifyDone(
         `সফলভাবে ${toBengaliNumber(target.length)} টি সারি (${rowsFormat.toUpperCase()}) ডাউনলোড হয়েছে!`
       );
+    } catch (err: any) {
+      notifyDone(`সারি এক্সপোর্টে ত্রুটি: ${err?.message || 'অজ্ঞাত ত্রুটি'}`);
     } finally {
       setBusyCard(null);
     }
@@ -283,6 +291,8 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
         setSlulisProgressText(`${step} (${toBengaliNumber(pct)}%)`);
       });
       notifyDone('SLULIS সফর আলী বংশধারা সকল নথি মাস্টার প্যাকেজ (.ZIP) ডাউনলোড সম্পন্ন হয়েছে!');
+    } catch (err: any) {
+      notifyDone(`SLULIS প্যাকেজ তৈরিতে ত্রুটি: ${err?.message || 'অজ্ঞাত ত্রুটি'}`);
     } finally {
       setBusyCard(null);
       setSlulisProgressText(null);
@@ -332,7 +342,7 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
                   ওয়ারিশ-ম্যাচকৃত রেকর্ড (Warish-Matched)
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  ৮টি আপলোডকৃত সনদের (সফর আলী বংশধারা) সাথে মিলকৃত খতিয়ান ও ওয়ারিশ অংশের তালিকা।
+                  শুধুমাত্র সংযুক্ত ওয়ারিশান সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩ — মৃত সফর আলী)-এর সাথে মিলকৃত খতিয়ান ও ওয়ারিশ অংশের তালিকা।
                 </p>
               </div>
             </div>
@@ -340,20 +350,9 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
                 <label className="block text-[11px] font-medium text-[var(--text-muted)] mb-1">
-                  মৌজা স্কোপ
+                  ম্যাচিং মোড
                 </label>
                 <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--surface-input)] border border-[var(--border-subtle)] text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setWarishScope('all')}
-                    className={`py-1.5 px-2 rounded-lg font-semibold transition-colors cursor-pointer ${
-                      warishScope === 'all'
-                        ? 'bg-emerald-500 text-slate-950'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    সকল মৌজা
-                  </button>
                   <button
                     type="button"
                     onClick={() => setWarishScope('goali')}
@@ -363,7 +362,18 @@ export const ExportCenter: React.FC<ExportCenterProps> = ({
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    শুধু গোয়ালী
+                    সরাসরি সনদ ম্যাচ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWarishScope('all')}
+                    className={`py-1.5 px-2 rounded-lg font-semibold transition-colors cursor-pointer ${
+                      warishScope === 'all'
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    সকল রেকর্ডসহ
                   </button>
                 </div>
               </div>

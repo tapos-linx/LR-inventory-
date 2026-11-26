@@ -221,10 +221,10 @@ export function buildMasterGenealogyLedger(): GenealogyPersonNode[] {
       fatherOriginalName: 'মৃত নাজির ওরফে আলী নোয়াজ (নাজির আলী নোয়াজ / আলী নোয়াজ)',
       fatherNormalizedName: normalizeBanglaName('নাজির আলী নোয়াজ'),
       motherName: 'পরিষ্কারের নেছা',
-      spouseNames: ['ফুলবানু'],
+      spouseNames: ['আলবরের মা'],
       parentPersonId: 'GEN-002',
       branchName: 'সফর আলী মূল শাখা',
-      relationshipLabel: '৩য় প্রজন্ম — নাজির আলী নোয়াজ / আলী নোয়াজের পুত্র (ওয়ারিশান সনদ #১: ২০২৬৫৪১১৮১২০০০০০৩)',
+      relationshipLabel: '৩য় প্রজন্ম — নাজির আলী নোয়াজ / আলী নোয়াজের পুত্র (ওয়ারিশান সনদ: ২০২৬১২১৮৫৪০০০০০০৩)',
       district: 'ব্রাহ্মণবাড়িয়া',
       upazila: 'নবীনগর',
       mouza: 'গোয়ালী',
@@ -249,11 +249,11 @@ export function buildMasterGenealogyLedger(): GenealogyPersonNode[] {
       ],
       fatherOriginalName: 'মৃত সফর আলী',
       fatherNormalizedName: normalizeBanglaName('সফর আলী'),
-      motherName: 'ফুলবানু',
+      motherName: 'আলবরের মা',
       spouseNames: ['জাহেরা খাতুন'],
       parentPersonId: 'GEN-003',
       branchName: 'কামদার আলী শাখা (সনদে কানদার আলী / কান্দর আলী স্পেলিং মিসটেক সংশোধিত)',
-      relationshipLabel: '৪র্থ প্রজন্ম — সফর আলীর ১ম পুত্র (সনদ #১, সনদ #৬ ও সনদ #৭; সনদে কানদার আলী স্পেলিং মিসটেক, মূলত কামদার আলী)',
+      relationshipLabel: '৪র্থ প্রজন্ম — সফর আলীর ১ম পুত্র (ওয়ারিশান সনদ নং ২০২৬১২১৮৫৪০০০০০০৩; সনদে কানদার আলী স্পেলিং মিসটেক সংশোধিত)',
       district: 'ব্রাহ্মণবাড়িয়া',
       upazila: 'নবীনগর',
       mouza: 'গোয়ালী',
@@ -261,7 +261,7 @@ export function buildMasterGenealogyLedger(): GenealogyPersonNode[] {
       jlNo: '৮৪',
       associatedKhatians: ['২৪৫', '৭৮৩', '৭৮৪'],
       associatedDags: ['৬৫১', '১৫৩৯', '১৫৪০'],
-      evidenceIds: ['SA-001', 'WAR-001', 'WAR-006', 'WAR-007'],
+      evidenceIds: ['SA-001', 'WAR-001'],
       verificationStatus: 'VERIFIED',
       neutralDesignation: 'RECORD-LINKED PERSONS',
     },
@@ -273,11 +273,11 @@ export function buildMasterGenealogyLedger(): GenealogyPersonNode[] {
       variantSpellings: ['সিরাজ আলী', 'মৃত সিরাজ আলী', 'ছিরাজ আলী'],
       fatherOriginalName: 'মৃত সফর আলী',
       fatherNormalizedName: normalizeBanglaName('সফর আলী'),
-      motherName: 'মৃত আলবরের মা (ফুলবানু)',
+      motherName: 'আলবরের মা',
       spouseNames: ['আইমনের নেছা', 'মৃত বানু বেগম'],
       parentPersonId: 'GEN-003',
       branchName: 'সিরাজ আলী শাখা',
-      relationshipLabel: '৪র্থ প্রজন্ম — সফর আলীর ২য় পুত্র (ওয়ারিশান সনদ #২: ২০২৬৫৪১১৮১২০০০০০১)',
+      relationshipLabel: '৪র্থ প্রজন্ম — সফর আলীর ২য় পুত্র (ওয়ারিশান সনদ নং ২০২৬১২১৮৫৪০০০০০০৩)',
       district: 'ব্রাহ্মণবাড়িয়া',
       upazila: 'নবীনগর',
       mouza: 'গোয়ালী',
@@ -285,13 +285,13 @@ export function buildMasterGenealogyLedger(): GenealogyPersonNode[] {
       jlNo: '৮৪',
       associatedKhatians: ['২৪৫', '৫১০', '৫১১', '৭৮৫'],
       associatedDags: ['৬৫১', '৭৭৫', '১১২৪', '১১২৫', '১৫৪১'],
-      evidenceIds: ['SA-001', 'RS-001', 'WAR-001', 'WAR-002'],
+      evidenceIds: ['SA-001', 'RS-001', 'WAR-001'],
       verificationStatus: 'VERIFIED',
       neutralDesignation: 'RECORD-LINKED PERSONS',
     },
   ];
 
-  // Add Generation 5 & 6 descendants strictly from the 8 uploaded certificates
+  // Add heirs strictly from the attached Warish certificate(s)
   let seq = 6;
   for (const cert of PROVIDED_WARISH_CERTIFICATES) {
     const evId = `WAR-00${cert.slNo}`;
@@ -976,10 +976,10 @@ export function buildHistoricalTransitionAudit(
         'J. Supporting transition document missing',
       ],
       changeDescription:
-        'CS রেকর্ডের মালিক সফর আলীর মৃত্যুর পর SA খতিয়ান ২৪৫-এ তাঁর দুই পুত্র সিরাজ আলী ও কামদার আলীর নাম অন্তর্ভুক্ত হয়েছে, কিন্তু ওয়ারিশ সনদ #২-এ উল্লিখিত স্ত্রী ফুলবানুর নাম SA খতিয়ানে অনুপস্থিত (C. Name omitted)। এছাড়া দাগের আয়তন ৩২ শতক হতে ৪৮ শতকে পরিবর্তিত হয়েছে।',
+        'CS রেকর্ডের মালিক সফর আলীর মৃত্যুর পর SA খতিয়ান ২৪৫-এ তাঁর দুই পুত্র সিরাজ আলী ও কামদার আলীর নাম অন্তর্ভুক্ত হয়েছে, কিন্তু সংযুক্ত ওয়ারিশান সনদ নং ২০২৬১২১৮৫৪০০০০০০৩-এ উল্লিখিত স্ত্রী আলবরের মার নাম SA খতিয়ানে অনুপস্থিত (C. Name omitted)। এছাড়া দাগের আয়তন ৩২ শতক হতে ৪৮ শতকে পরিবর্তিত হয়েছে।',
       supportingEvidence:
-        'CS-001 (CS খতিয়ান ১১৮), SA-001 (SA খতিয়ান ২৪৫), WAR-002 (ওয়ারিশ সনদ নং ২০২৬৫৪১১৮১২০০০০৩)',
-      evidenceIds: ['CS-001', 'SA-001', 'WAR-002'],
+        'CS-001 (CS খতিয়ান ১১৮), SA-001 (SA খতিয়ান ২৪৫), WAR-001 (ওয়ারিশান সনদ নং ২০২৬১২১৮৫৪০০০০০০৩)',
+      evidenceIds: ['CS-001', 'SA-001', 'WAR-001'],
       primarySourceGapNote: primaryCsNote,
       status: 'PARTIALLY VERIFIED',
     },
@@ -1443,16 +1443,16 @@ export function buildInitialMasterLedgerProposals(
         personId: 'GEN-003',
         recordedOwner: 'সফর আলী',
         fatherName: 'মৃত নাজির ওরফে আলী নোয়াজ (নাজির আলী নোয়াজ / আলী নোয়াজ)',
-        spouseName: 'ফুলবানু',
+        spouseName: 'আলবরের মা',
         parentDag: '—',
         successorDag: '৬৫১ (SA)',
         parentKhatian: 'আদি তৌজি ১০২',
         successorKhatian: '২৪৫ (SA)',
         genealogyRelationship: 'রোশন আলী → নাজির আলী নোয়াজ / আলী নোয়াজ → সফর আলী → কামদার আলী ও সিরাজ আলী',
-        inheritanceCertificateReference: 'সনদ নং ২০২৬৫৪১১৮১২০০০০০৩ (WAR-001)',
+        inheritanceCertificateReference: 'সনদ নং ২০২৬১২১৮৫৪০০০০০০৩ (WAR-001)',
         recordedOwnership: 'সফর আলী (১৬ আনা / ১.০০০০ অংশ)',
-        claimedOwnership: 'ওয়ারিশ সূত্রে কামদার আলী ও সিরাজ আলী এবং তদীয় বংশধরগণ',
-        inheritanceRelationshipStatus: 'ওয়ারিশান সনদ #১ দ্বারা সমর্থিত (৩ জন ওয়ারিশ)',
+        claimedOwnership: 'ওয়ারিশ সূত্রে স্ত্রী আলবরের মা এবং দুই পুত্র কামদার আলী ও সিরাজ আলী',
+        inheritanceRelationshipStatus: 'সংযুক্ত ওয়ারিশান সনদ দ্বারা সমর্থিত (৩ জন ওয়ারিশ)',
         mutationStatus: 'SA খতিয়ান ২৪৫-এ নামান্তরিত',
         physicalPossession: 'পৈতৃক বসতভিটা ও নাল জমি (গোয়ালী)',
         currentRecordStatus: 'RS ৫১০/৫১১ ও BRS ৭৮৩/৭৮৪/৭৮৫-এ চলমান',
@@ -1545,29 +1545,29 @@ export function buildInitialMasterLedgerProposals(
 export function runMandatoryForensicTests(
   genealogyLedger: GenealogyPersonNode[]
 ): ForensicTestCaseResult[] {
-  // TEST A: Exact name and father's name match
+  // TEST A: Exact name and father's name match (against attached Warish certificate heir সিরাজ আলী)
   const testAEntry: ExtractedForensicEntry = {
     entryId: 'TEST-A-1',
-    evidenceId: 'RS-001',
-    sourceDocumentName: 'RS_Goali_Khatian_510.pdf',
-    documentType: 'RS Khatian',
+    evidenceId: 'SA-001',
+    sourceDocumentName: 'SA_Goali_Khatian_245.pdf',
+    documentType: 'SA Khatian',
     pageLocation: 'পৃষ্ঠা ১',
     district: 'ব্রাহ্মণবাড়িয়া',
     upazila: 'নবীনগর',
     mouza: 'গোয়ালী',
     jlNo: '৮৪',
-    surveyType: 'RS',
-    khatianNo: '৫১০',
-    dagNo: '১১২৪',
-    originalPersonName: 'ফিরুজ মিয়া',
-    normalizedPersonName: normalizeBanglaName('ফিরুজ মিয়া'),
-    fatherOriginalName: 'মৃত সিরাজ আলী',
-    fatherNormalizedName: normalizeBanglaName('মৃত সিরাজ আলী'),
-    share: '০.২৫০০',
-    landAreaRaw: '০.২৪০০ একর',
-    landAreaShatak: 24,
+    surveyType: 'SA',
+    khatianNo: '২৪৫',
+    dagNo: '৬৫১',
+    originalPersonName: 'সিরাজ আলী',
+    normalizedPersonName: normalizeBanglaName('সিরাজ আলী'),
+    fatherOriginalName: 'মৃত সফর আলী',
+    fatherNormalizedName: normalizeBanglaName('মৃত সফর আলী'),
+    share: '০.৫০০০',
+    landAreaRaw: '২.৪০০ একর',
+    landAreaShatak: 240,
     hasOcrUncertainty: false,
-    rawTextExcerpt: 'ফিরুজ মিয়া, পিতা- মৃত সিরাজ আলী, সাং- গোয়ালী',
+    rawTextExcerpt: 'সিরাজ আলী, পিতা- মৃত সফর আলী, সাং- গোয়ালী',
     geographicValidation: validateGeographyAgainstGenealogy({
       district: 'ব্রাহ্মণবাড়িয়া',
       upazila: 'নবীনগর',
@@ -1628,8 +1628,8 @@ export function runMandatoryForensicTests(
   };
   const resD = matchExtractedPersonAgainstGenealogy(testDEntry, genealogyLedger);
 
-  // TEST E: Inheritance certificate containing multiple heirs
-  const cert4 = PROVIDED_WARISH_CERTIFICATES[3]; // মোঃ জাহের মিয়া — ১২ জন ওয়ারিশ
+  // TEST E: Attached Inheritance certificate containing multiple heirs
+  const primaryCert = PROVIDED_WARISH_CERTIFICATES[0];
 
   // TEST J: Scanned handwritten document with uncertain OCR characters
   const testJEntry: ExtractedForensicEntry = {
@@ -1652,11 +1652,11 @@ export function runMandatoryForensicTests(
       testCode: 'TEST A',
       title: 'Exact Name & Father Name Match (হুবহু নাম ও পিতার নাম ম্যাচ)',
       scenarioDescription:
-        'একই মৌজায় (গোয়ালী, জে.এল. ৮৪) ব্যক্তির নাম "ফিরুজ মিয়া" এবং পিতার নাম "মৃত সিরাজ আলী" বংশলতিকার সাথে যাচাই।',
-      sampleInputSummary: 'নাম: ফিরুজ মিয়া | পিতা: মৃত সিরাজ আলী | মৌজা: গোয়ালী (জে.এল. ৮৪) | খতিয়ান: ৫১০',
+        'একই মৌজায় (গোয়ালী, জে.এল. ৮৪) ব্যক্তির নাম "সিরাজ আলী" এবং পিতার নাম "মৃত সফর আলী" সংযুক্ত ওয়ারিশ সনদ ও বংশলতিকার সাথে যাচাই।',
+      sampleInputSummary: 'নাম: সিরাজ আলী | পিতা: মৃত সফর আলী | মৌজা: গোয়ালী (জে.এল. ৮৪) | খতিয়ান: ২৪৫',
       actualClassification: resA.matchClassification,
       evidenceStatus: resA.evidenceStatus,
-      evidenceIds: ['RS-001', 'WAR-003'],
+      evidenceIds: ['SA-001', 'WAR-001'],
       passed: resA.matchClassification === 'EXACT NAME + FATHER MATCH',
       detailedOutput: `${resA.explanation} (বংশলতিকা আইডি: ${resA.matchedGenealogyPerson?.personId})`,
     },
@@ -1668,7 +1668,7 @@ export function runMandatoryForensicTests(
       sampleInputSummary: 'নাম: কান্দর আলী | পিতা: মৃত ছফর আলী | মৌজা: গোয়ালী (জে.এল. ৮৪)',
       actualClassification: resB.matchClassification,
       evidenceStatus: resB.evidenceStatus,
-      evidenceIds: ['SA-001', 'WAR-007'],
+      evidenceIds: ['SA-001', 'WAR-001'],
       passed: resB.matchClassification === 'VARIANT NAME MATCH',
       detailedOutput: `মূল নাম ("কান্দর আলী") এবং বংশলতিকার নাম ("কামদার আলী") উভয়ই সংরক্ষিত রেখে VARIANT NAME MATCH হিসেবে শনাক্ত।`,
     },
@@ -1699,20 +1699,24 @@ export function runMandatoryForensicTests(
     },
     {
       testCode: 'TEST E',
-      title: 'Inheritance Certificate with Multiple Heirs (একাধিক ওয়ারিশ সংবলিত সনদ নিষ্কাশন)',
+      title: 'Attached Inheritance Certificate Extraction (সংযুক্ত ওয়ারিশ সনদ নিষ্কাশন)',
       scenarioDescription:
-        'ওয়ারিশান সনদ #৪ (মৃত মোঃ জাহের মিয়া, সনদ নং ২০২৬৫৪১১৮১২০০০০০৪) হতে ১২ জন ওয়ারিশকে পৃথক Person ID সহ নিষ্কাশন।',
-      sampleInputSummary: `মৃত: ${cert4.deceasedName} | সনদ: ${cert4.certificateNo} | মোট ওয়ারিশ: ${toBengaliNumber(
-        cert4.heirs.length
-      )} জন`,
-      actualClassification: `INHERITANCE CERTIFICATE — EXTRACTED PERSONS (${toBengaliNumber(
-        cert4.heirs.length
-      )} Heirs Extracted)`,
+        'সংযুক্ত ওয়ারিশান সনদ (মৃত সফর আলী, সনদ নং ২০২৬১২১৮৫৪০০০০০০৩) হতে ৩ জন ওয়ারিশকে পৃথক Person ID সহ নিষ্কাশন।',
+      sampleInputSummary: primaryCert
+        ? `মৃত: ${primaryCert.deceasedName} | সনদ: ${primaryCert.certificateNo} | মোট ওয়ারিশ: ${toBengaliNumber(
+            primaryCert.heirs.length
+          )} জন`
+        : 'সনদ অনুপস্থিত',
+      actualClassification: primaryCert
+        ? `INHERITANCE CERTIFICATE — EXTRACTED PERSONS (${toBengaliNumber(
+            primaryCert.heirs.length
+          )} Heirs Extracted)`
+        : 'UNAVAILABLE',
       evidenceStatus: 'VERIFIED',
-      evidenceIds: ['WAR-004'],
-      passed: cert4.heirs.length === 12,
+      evidenceIds: ['WAR-001'],
+      passed: Boolean(primaryCert && primaryCert.heirs.length === 3),
       detailedOutput:
-        '১২ জন ওয়ারিশকে (রোশেনা বেগম, লাভলী আক্তার, মোঃ ফোরকান মিয়া প্রমুখ) পৃথক Person ID ও "RECORD-LINKED PERSONS" নিরপেক্ষ মর্যাদায় নিষ্কাশন করা হয়েছে।',
+        'সংযুক্ত ওয়ারিশান সনদ নং ২০২৬১২১৮৫৪০০০০০০৩ হতে ৩ জন ওয়ারিশ (আলবরের মা, কামদার আলী ও সিরাজ আলী)-কে পৃথক Person ID ও "RECORD-LINKED PERSONS" নিরপেক্ষ মর্যাদায় নিষ্কাশন করা হয়েছে।',
     },
     {
       testCode: 'TEST F',

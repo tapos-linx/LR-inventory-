@@ -35,6 +35,11 @@ jobs:
           npm install
           npm run build
 
+      - name: Run Test Suite & Linter
+        run: |
+          npm run lint
+          npm test
+
       - name: Initialize Capacitor Android & Sync Web Assets
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android --no-save
@@ -43,19 +48,40 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Verify Android Integrity Gates
+        run: |
+          # Verify androidScheme is https
+          grep -q 'androidScheme.*https' capacitor.config.json || (echo "ERROR: androidScheme is not set to https!" && exit 1)
+          echo "PASS: androidScheme https verified."
+
       - name: Build Installable Android APK via Gradle
         working-directory: ./android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           mkdir -p ../releases
-          cp app/build/outputs/apk/debug/app-debug.apk ../releases/LR_Master_Ledger_v2.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../releases/LRgetBD-Pro.apk
+
+          # Enforce >1MB APK size gate
+          APK_SIZE=$(stat -c%s ../releases/LRgetBD-Pro.apk 2>/dev/null || stat -f%z ../releases/LRgetBD-Pro.apk)
+          echo "Generated APK Size: $APK_SIZE bytes"
+          if [ "$APK_SIZE" -lt 1048576 ]; then
+            echo "ERROR: APK size ($APK_SIZE bytes) is below the 1MB minimum gate! Corrupted build."
+            exit 1
+          fi
+          echo "PASS: APK exceeds >1MB minimum size gate."
+
+      - name: Build Release AAB (for Google Play Store)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        working-directory: ./android
+        run: |
+          ./gradlew bundleRelease --no-daemon || echo "Skipping un-signed release bundle"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LR_Master_Ledger_v2.0.apk
-          path: releases/LR_Master_Ledger_v2.0.apk
+          name: LRgetBD-Pro.apk
+          path: releases/LRgetBD-Pro.apk
 
       - name: Publish APK to GitHub Releases (latest)
         uses: softprops/action-gh-release@v2

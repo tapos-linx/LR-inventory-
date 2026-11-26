@@ -206,7 +206,7 @@ export const IngestionModal: React.FC<IngestionModalProps> = ({
                 ফোন মেমোরি, মাস্টার ফোল্ডার ও সাব-ফোল্ডার আপলোড ইঞ্জিন
               </h2>
               <p className="text-xs text-slate-400 font-bengali">
-                আপনার ডাউনলোডকৃত সম্পূর্ণ ফোল্ডার (সকল সাব-ফোল্ডারসহ), ফাইল বা ZIP সরাসরি ইনডেক্স করুন
+                আপলোড করার সাথে সাথেই সংযুক্ত সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩ — সফর আলী)-এর সাথে স্বয়ংক্রিয় ম্যাচিং ও PDF রিপোর্ট তৈরি হবে
               </p>
             </div>
           </div>
@@ -485,9 +485,14 @@ export const IngestionModal: React.FC<IngestionModalProps> = ({
                 </div>
               </div>
 
-              <div className="text-xs text-slate-300 font-bengali bg-[#111829] p-2.5 rounded-lg border border-slate-800/80">
-                <span className="text-amber-300 font-semibold">সনাক্তকৃত মৌজাসমূহ: </span>
-                {lastSummary.mouzasFound.join(', ') || 'সকল মৌজা'}
+              <div className="text-xs text-slate-300 font-bengali bg-[#111829] p-2.5 rounded-lg border border-slate-800/80 space-y-1">
+                <div>
+                  <span className="text-amber-300 font-semibold">সনাক্তকৃত মৌজাসমূহ: </span>
+                  {lastSummary.mouzasFound.join(', ') || 'সকল মৌজা'}
+                </div>
+                <div className="text-emerald-300 text-[11px]">
+                  ✓ অভ্যন্তরীণ ওয়ার্কফ্লো: সংযুক্ত ওয়ারিশান সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩)-এর সাথে ম্যাচিং ও স্বয়ংক্রিয় PDF রিপোর্ট ডাউনলোড শুরু হয়েছে।
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">

@@ -9,6 +9,7 @@ import {
 import { DynamicColumn, LandRecord } from '../types/landRecord';
 import { HierarchyExplorer } from './HierarchyExplorer';
 import { InventoryGrid } from './InventoryGrid';
+import { LandClassDistributionChart } from './LandClassDistributionChart';
 import { toBengaliNumber } from '../utils/bengaliNumerals';
 
 interface BrowseWorkspaceProps {
@@ -126,6 +127,13 @@ export const BrowseWorkspace: React.FC<BrowseWorkspaceProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Visual Summary: Filtered Land Class Distribution Bar Chart */}
+      <LandClassDistributionChart
+        records={filteredRecords}
+        selectedLandClass={selectedLandClass}
+        onSelectLandClass={setSelectedLandClass}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-h-[640px]">
         <div className="hidden lg:block lg:col-span-3 h-[700px]">

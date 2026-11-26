@@ -19,6 +19,7 @@ const activeBlobUrls = new Set<string>();
 let totalGeneratedBlobCount = 0;
 let isHookInstalled = false;
 let listenersChangeCallback: (() => void) | null = null;
+let memoryPurgeCallback: (() => void) | null = null;
 
 function notifyChange() {
   if (listenersChangeCallback) {
@@ -162,6 +163,20 @@ export function purgeSyncOnAppExit(): number {
     // Ignore Cache Storage errors
   }
 
+  try {
+    if (typeof performance !== 'undefined' && typeof performance.clearResourceTimings === 'function') {
+      performance.clearResourceTimings();
+    }
+  } catch {
+    // Ignore performance cleanup errors
+  }
+
+  try {
+    memoryPurgeCallback?.();
+  } catch {
+    // Ignore memory purge callback errors
+  }
+
   totalGeneratedBlobCount = 0;
   notifyChange();
   return revokedCount;
@@ -276,11 +291,34 @@ export async function purgeAllAppGeneratedCaches(): Promise<CachePurgeStats> {
  * Registers automatic cleanup listeners so whenever the user exits or closes the app
  * (beforeunload, pagehide, unload), all generated cached files are immediately deleted.
  */
-export function registerExitCacheCleanup(onChange?: () => void): () => void {
+export function registerExitCacheCleanup(
+  onChange?: () => void,
+  onMemoryPurge?: () => void
+): () => void {
+  if (onMemoryPurge) {
+    memoryPurgeCallback = onMemoryPurge;
+  }
   installBlobUrlTracker(onChange);
 
-  // Also purge any stale leftover caches from any prior session on boot
-  void purgeAllAppGeneratedCaches();
+  // Also purge any stale leftover caches from any prior session on boot (do not clear fresh session state here)
+  void (async () => {
+    try {
+      if (typeof caches !== 'undefined') {
+        const keys = await caches.keys();
+        for (const key of keys) {
+          await caches.delete(key);
+        }
+      }
+      if (typeof indexedDB !== 'undefined' && 'databases' in indexedDB && typeof indexedDB.databases === 'function') {
+        const dbs = await indexedDB.databases();
+        dbs.forEach((db) => {
+          if (db.name) indexedDB.deleteDatabase(db.name);
+        });
+      }
+    } catch {
+      // Ignore boot cache cleanup errors
+    }
+  })();
 
   const handleExit = () => {
     purgeSyncOnAppExit();
@@ -291,6 +329,7 @@ export function registerExitCacheCleanup(onChange?: () => void): () => void {
   window.addEventListener('unload', handleExit);
 
   return () => {
+    memoryPurgeCallback = null;
     window.removeEventListener('beforeunload', handleExit);
     window.removeEventListener('pagehide', handleExit);
     window.removeEventListener('unload', handleExit);

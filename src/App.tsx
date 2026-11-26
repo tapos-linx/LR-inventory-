@@ -33,6 +33,11 @@ import {
   purgeAllAppGeneratedCaches,
   registerExitCacheCleanup,
 } from './utils/cacheCleaner';
+import {
+  PROVIDED_WARISH_CERTIFICATES,
+  matchLandRecordsWithInheritance,
+} from './utils/inheritanceData';
+import { downloadAutoUploadMatchReportPdf } from './utils/pdfDownloadEngine';
 
 export default function App() {
   // Main Data States (100% client-side, zero missing records)
@@ -119,13 +124,23 @@ export default function App() {
   const [quickUploadMsg, setQuickUploadMsg] = useState<string | null>(null);
   const [generatedCacheCount, setGeneratedCacheCount] = useState<number>(0);
 
-  // Automatically delete all app-generated cached files, Blob URLs, IndexedDB, and Cache Storage when exiting the app
+  // Automatically delete all app-generated cached files, Blob URLs, IndexedDB, Cache Storage, and in-memory state on exit
   useEffect(() => {
     const syncCount = () => {
       const info = getSessionCacheInfo();
       setGeneratedCacheCount(info.totalGeneratedFilesCount + info.activeBlobUrlsCount);
     };
-    const cleanup = registerExitCacheCleanup(syncCount);
+    const purgeInMemoryState = () => {
+      setRecords([]);
+      setArchiveTree(null);
+      setSelectedIds(new Set());
+      setVersionHistory([]);
+      setEditingRecord(null);
+      setQuickUploadMsg(null);
+      setIsIngestOpen(false);
+      setIsRecordModalOpen(false);
+    };
+    const cleanup = registerExitCacheCleanup(syncCount, purgeInMemoryState);
     syncCount();
     return cleanup;
   }, []);
@@ -280,8 +295,8 @@ export default function App() {
     setActiveView('browse');
   };
 
-  // Ingestion Handler (Preserves 100% of uploaded records — zero missing)
-  const handleIngestionComplete = (
+  // Ingestion Handler (Preserves 100% of uploaded records, strictly matches ONLY attached certificate, and auto-generates PDF report)
+  const handleIngestionComplete = async (
     newRecords: LandRecord[],
     summary: IngestionSummary,
     tree: IngestedArchiveNode,
@@ -289,8 +304,38 @@ export default function App() {
   ) => {
     if (newRecords.length === 0) return;
 
+    const strictMatched = matchLandRecordsWithInheritance(
+      newRecords,
+      PROVIDED_WARISH_CERTIFICATES,
+      true
+    );
+    const matchedById = new Map(strictMatched.map((m) => [m.landRecord.id, m]));
+
+    const annotatedRecords: LandRecord[] = newRecords.map((r) => {
+      const m = matchedById.get(r.id);
+      if (m) {
+        return {
+          ...r,
+          extraAttributes: {
+            ...(r.extraAttributes || {}),
+            'সংযুক্ত সনদ ম্যাচ': `ম্যাচকৃত (${m.matchedCertificate.deceasedName} — ${m.matchedCertificate.certificateNo})`,
+            'ওয়ারিশ সনদ নং': m.matchedCertificate.certificateNo,
+            'মৃত পূর্বসূরি': m.matchedCertificate.deceasedName,
+            'সনদভুক্ত ওয়ারিশগণ': m.allHeirsDetailed,
+          },
+        };
+      }
+      return {
+        ...r,
+        extraAttributes: {
+          ...(r.extraAttributes || {}),
+          'সংযুক্ত সনদ ম্যাচ': 'বহির্ভূত (সংযুক্ত সনদে ম্যাচ নেই)',
+        },
+      };
+    });
+
     setRecords((prev) => {
-      const base = replaceExisting ? newRecords : [...newRecords, ...prev];
+      const base = replaceExisting ? annotatedRecords : [...annotatedRecords, ...prev];
       return base.map((r, idx) => ({ ...r, slNo: idx + 1 }));
     });
 
@@ -304,10 +349,13 @@ export default function App() {
     setExportMouzaScope('');
 
     // Dynamic Schema update
-    if (summary.extraColumnsDetected.length > 0) {
+    const extraKeysToEnsure = Array.from(
+      new Set([...summary.extraColumnsDetected, 'সংযুক্ত সনদ ম্যাচ', 'ওয়ারিশ সনদ নং'])
+    );
+    if (extraKeysToEnsure.length > 0) {
       setColumns((prevCols) => {
         const existingColIds = new Set(prevCols.map((c) => c.id));
-        const newCols: DynamicColumn[] = summary.extraColumnsDetected
+        const newCols: DynamicColumn[] = extraKeysToEnsure
           .filter((key) => !existingColIds.has(key))
           .map((key, i) => ({
             id: key,
@@ -321,12 +369,32 @@ export default function App() {
       });
     }
 
+    const sourceLabel = summary.archiveName || summary.mouzasFound[0] || 'Uploaded_Masterfile';
+    setIsQuickUploading(true);
     setQuickUploadMsg(
-      `সফলভাবে ${toBengaliNumber(summary.totalFiles)} টি ফাইল থেকে ${toBengaliNumber(
-        summary.totalRecordsExtracted
-      )} টি রেকর্ড (${toBengaliNumber(summary.mouzasFound.length)} টি মৌজা) লোড হয়েছে!`
+      `ফাইল লোড হয়েছে (${toBengaliNumber(summary.totalRecordsExtracted)} টি)। সংযুক্ত সনদ (নং ২০২৬১২১৮৫৪০০০০০০৩)-এর সাথে স্বয়ংক্রিয় ম্যাচিং ও PDF রিপোর্ট তৈরি হচ্ছে...`
     );
-    setTimeout(() => setQuickUploadMsg(null), 8000);
+
+    try {
+      await downloadAutoUploadMatchReportPdf(annotatedRecords, strictMatched, sourceLabel);
+      setQuickUploadMsg(
+        `সফলভাবে ${toBengaliNumber(summary.totalFiles)} টি ফাইল (${toBengaliNumber(
+          summary.totalRecordsExtracted
+        )} টি রেকর্ড) লোড হয়েছে! সংযুক্ত সনদে সরাসরি ম্যাচ: ${toBengaliNumber(
+          strictMatched.length
+        )} টি — স্বয়ংক্রিয় PDF রিপোর্ট তৈরি ও ডাউনলোড সম্পন্ন!`
+      );
+    } catch (pdfErr: any) {
+      console.error('Auto report PDF generation failed:', pdfErr);
+      setQuickUploadMsg(
+        `রেকর্ড লোড হয়েছে (${toBengaliNumber(
+          summary.totalRecordsExtracted
+        )} টি), তবে স্বয়ংক্রিয় PDF রিপোর্ট তৈরিতে ত্রুটি: ${pdfErr?.message || 'অজ্ঞাত ত্রুটি'}`
+      );
+    } finally {
+      setIsQuickUploading(false);
+      setTimeout(() => setQuickUploadMsg(null), 10000);
+    }
   };
 
   // Direct Home Page Upload Handler (for instant mobile/desktop folder or file upload)
@@ -342,10 +410,9 @@ export default function App() {
           ? await parseZipIngestion(firstFile)
           : await parseFolderIngestion(files);
 
-      handleIngestionComplete(result.records, result.summary, result.tree, true);
+      await handleIngestionComplete(result.records, result.summary, result.tree, true);
     } catch (err: any) {
       setQuickUploadMsg(`আপলোড ত্রুটি: ${err.message || 'অজ্ঞাত ত্রুটি'}`);
-    } finally {
       setIsQuickUploading(false);
     }
   };
